@@ -204,6 +204,12 @@ omit the columns entirely) to skip that comparison for a row.
 - **Model naming**: the specific Gemini model name in `.env` (`GEMINI_MODEL`) may need
   to be updated over time as Google retires/renames model aliases — this is exposed as
   a config value specifically so it doesn't require a code change.
+- **Cold starts on Render's free tier**: both services spin down after a period of
+  inactivity. The *first* request after idle time can take 30-60 seconds while the
+  backend spins back up, which is well outside the ~5 second bar from the discovery
+  notes. Once warm, real end-to-end verification runs in ~2-3 seconds. A paid Render
+  tier (or any always-on host) removes this entirely; it's a hosting-tier limitation
+  of the free deployment, not a property of the verification pipeline itself.
 
 ## Deployment
 
@@ -224,4 +230,5 @@ URL at build time, deploy the backend first:
    variable to the frontend URL from step 2 (restricts CORS to that origin), and let it
    redeploy.
 
-Live demo: _[add URL after deploying]_
+Live demo: https://ttb-label-verification-frontend.onrender.com
+(backend API: https://ttb-label-verification-backend-r9mc.onrender.com)
