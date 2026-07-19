@@ -33,6 +33,13 @@ def test_brand_name_case_only_difference_is_a_match():
     assert "case" in verdict.detail.lower()
 
 
+def test_brand_name_curly_vs_straight_apostrophe_is_a_match():
+    app_data = _app(brand_name="Baker's")
+    extracted = ExtractedLabelData(brand_name="Baker’s")
+    verdict = compare_brand_name(app_data, extracted)
+    assert verdict.status == "match"
+
+
 def test_brand_name_completely_different_is_a_mismatch():
     app_data = _app(brand_name="OLD TOM DISTILLERY")
     extracted = ExtractedLabelData(brand_name="Riverside Cellars")

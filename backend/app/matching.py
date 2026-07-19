@@ -22,8 +22,21 @@ def _collapse_whitespace(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
+# Printed labels commonly use typographic quote glyphs (curly apostrophes,
+# smart quotes) while application forms are typed with plain ASCII quotes.
+# Treat them as equivalent so e.g. "Baker's" vs "Baker’s" isn't penalized.
+_QUOTE_VARIANTS = str.maketrans({
+    "‘": "'", "’": "'", "ʼ": "'", "`": "'",
+    "“": '"', "”": '"',
+})
+
+
+def _normalize_quotes(s: str) -> str:
+    return s.translate(_QUOTE_VARIANTS)
+
+
 def _casefold_collapse(s: str) -> str:
-    return _collapse_whitespace(s).casefold()
+    return _collapse_whitespace(_normalize_quotes(s)).casefold()
 
 
 def fuzzy_ratio(a: str, b: str) -> float:
