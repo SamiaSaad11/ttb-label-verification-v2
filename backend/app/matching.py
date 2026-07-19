@@ -39,6 +39,17 @@ def _casefold_collapse(s: str) -> str:
     return _collapse_whitespace(_normalize_quotes(s)).casefold()
 
 
+# Application forms frequently drop the trailing possessive on a brand name
+# (e.g. "Jack Daniel" for a label reading "Jack Daniel's") even though it's
+# clearly the same brand. Strip a trailing possessive before comparing so
+# that alone doesn't push an otherwise-identical brand name into review.
+_TRAILING_POSSESSIVE_RE = re.compile(r"'s\s*$", re.IGNORECASE)
+
+
+def _strip_trailing_possessive(s: str) -> str:
+    return _TRAILING_POSSESSIVE_RE.sub("", s)
+
+
 def fuzzy_ratio(a: str, b: str) -> float:
     return SequenceMatcher(None, _casefold_collapse(a), _casefold_collapse(b)).ratio()
 
@@ -62,7 +73,10 @@ def parse_volume_ml(text: Optional[str]) -> Optional[float]:
     return value * factor if factor is not None else None
 
 
-def _text_field_verdict(field: str, label: str, submitted: str, extracted: Optional[str], threshold: float) -> FieldVerdict:
+def _text_field_verdict(
+    field: str, label: str, submitted: str, extracted: Optional[str], threshold: float,
+    ignore_trailing_possessive: bool = False,
+) -> FieldVerdict:
     if extracted is None:
         return FieldVerdict(
             field=field,
@@ -73,7 +87,10 @@ def _text_field_verdict(field: str, label: str, submitted: str, extracted: Optio
             detail=f"Could not read {label.lower()} from the label image — verify manually.",
         )
 
-    if _casefold_collapse(submitted) == _casefold_collapse(extracted):
+    submitted_norm = _casefold_collapse(submitted)
+    extracted_norm = _casefold_collapse(extracted)
+
+    if submitted_norm == extracted_norm:
         if submitted.strip() == extracted.strip():
             return FieldVerdict(
                 field=field, label=label, submitted_value=submitted, extracted_value=extracted,
@@ -83,6 +100,15 @@ def _text_field_verdict(field: str, label: str, submitted: str, extracted: Optio
             field=field, label=label, submitted_value=submitted, extracted_value=extracted,
             status="match",
             detail=f"{label} matches the application (differs only in letter case).",
+        )
+
+    if ignore_trailing_possessive and (
+        _strip_trailing_possessive(submitted_norm) == _strip_trailing_possessive(extracted_norm)
+    ):
+        return FieldVerdict(
+            field=field, label=label, submitted_value=submitted, extracted_value=extracted,
+            status="match",
+            detail=f"{label} matches the application (differs only by a trailing possessive \"'s\").",
         )
 
     ratio = fuzzy_ratio(submitted, extracted)
@@ -101,7 +127,8 @@ def _text_field_verdict(field: str, label: str, submitted: str, extracted: Optio
 
 def compare_brand_name(app: ApplicationData, extracted: ExtractedLabelData) -> FieldVerdict:
     return _text_field_verdict(
-        "brand_name", "Brand name", app.brand_name, extracted.brand_name, BRAND_REVIEW_THRESHOLD
+        "brand_name", "Brand name", app.brand_name, extracted.brand_name, BRAND_REVIEW_THRESHOLD,
+        ignore_trailing_possessive=True,
     )
 
 

@@ -40,6 +40,21 @@ def test_brand_name_curly_vs_straight_apostrophe_is_a_match():
     assert verdict.status == "match"
 
 
+def test_brand_name_missing_trailing_possessive_is_a_match():
+    app_data = _app(brand_name="Jack Daniel")
+    extracted = ExtractedLabelData(brand_name="JACK DANIEL'S")
+    verdict = compare_brand_name(app_data, extracted)
+    assert verdict.status == "match"
+    assert "possessive" in verdict.detail.lower()
+
+
+def test_brand_name_extra_trailing_possessive_is_a_match():
+    app_data = _app(brand_name="Old Tom's")
+    extracted = ExtractedLabelData(brand_name="Old Tom")
+    verdict = compare_brand_name(app_data, extracted)
+    assert verdict.status == "match"
+
+
 def test_brand_name_completely_different_is_a_mismatch():
     app_data = _app(brand_name="OLD TOM DISTILLERY")
     extracted = ExtractedLabelData(brand_name="Riverside Cellars")
