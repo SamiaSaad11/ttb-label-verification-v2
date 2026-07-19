@@ -126,6 +126,14 @@ def test_parse_volume_ml():
     assert parse_volume_ml("750 mL") == 750.0
     assert parse_volume_ml("1 L") == 1000.0
     assert abs(parse_volume_ml("12 fl. oz.") - 354.882) < 0.01
+    assert parse_volume_ml("70cl") == 700.0
+
+
+def test_net_contents_centiliters_match():
+    app_data = _app(net_contents="70cl")
+    extracted = ExtractedLabelData(net_contents="70cl")
+    verdict = compare_net_contents(app_data, extracted)
+    assert verdict.status == "match"
 
 
 def test_country_of_origin_case_only_difference_is_a_match():

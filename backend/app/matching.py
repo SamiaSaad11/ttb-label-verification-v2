@@ -15,7 +15,7 @@ from .constants import (
 from .models import ApplicationData, ExtractedLabelData, FieldVerdict
 
 _PERCENT_RE = re.compile(r"(\d+(?:\.\d+)?)\s*%")
-_VOLUME_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(milliliters?|liters?|fl\.?\s*oz\.?|floz|ml|oz|l)")
+_VOLUME_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(milliliters?|centiliters?|liters?|fl\.?\s*oz\.?|floz|cl|ml|oz|l)")
 
 
 def _collapse_whitespace(s: str) -> str:
