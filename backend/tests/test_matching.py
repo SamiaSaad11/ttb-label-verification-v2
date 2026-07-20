@@ -142,6 +142,16 @@ def test_parse_volume_ml():
     assert parse_volume_ml("1 L") == 1000.0
     assert abs(parse_volume_ml("12 fl. oz.") - 354.882) < 0.01
     assert parse_volume_ml("70cl") == 700.0
+    assert abs(parse_volume_ml("3/4 Qt.") - 709.76) < 0.01
+    assert parse_volume_ml("1 quart") == 946.352946
+
+
+def test_net_contents_quart_vs_centiliter_is_a_genuine_mismatch():
+    app_data = _app(net_contents="70cl")
+    extracted = ExtractedLabelData(net_contents="3/4 Qt.")
+    verdict = compare_net_contents(app_data, extracted)
+    assert verdict.status == "mismatch"
+    assert verdict.detail != "Could not read a volume from the label — verify manually."
 
 
 def test_net_contents_centiliters_match():

@@ -15,7 +15,10 @@ from .constants import (
 from .models import ApplicationData, ExtractedLabelData, FieldVerdict
 
 _PERCENT_RE = re.compile(r"(\d+(?:\.\d+)?)\s*%")
-_VOLUME_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(milliliters?|centiliters?|liters?|fl\.?\s*oz\.?|floz|cl|ml|oz|l)")
+_VOLUME_RE = re.compile(
+    r"(\d+\s*/\s*\d+|\d+(?:\.\d+)?)\s*"
+    r"(milliliters?|centiliters?|liters?|quarts?|pints?|gallons?|fl\.?\s*oz\.?|floz|cl|ml|qt|pt|gal|oz|l)"
+)
 
 
 def _collapse_whitespace(s: str) -> str:
@@ -67,7 +70,12 @@ def parse_volume_ml(text: Optional[str]) -> Optional[float]:
     match = _VOLUME_RE.search(text.lower())
     if not match:
         return None
-    value = float(match.group(1))
+    quantity = match.group(1)
+    if "/" in quantity:
+        numerator, denominator = quantity.split("/")
+        value = float(numerator) / float(denominator)
+    else:
+        value = float(quantity)
     unit = match.group(2).replace(".", "").replace(" ", "")
     factor = VOLUME_UNIT_TO_ML.get(unit)
     return value * factor if factor is not None else None

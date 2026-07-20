@@ -54,6 +54,15 @@ VOLUME_UNIT_TO_ML = {
     "liters": 1000.0,
     "floz": 29.5735,
     "oz": 29.5735,
+    "pt": 473.176473,
+    "pint": 473.176473,
+    "pints": 473.176473,
+    "qt": 946.352946,
+    "quart": 946.352946,
+    "quarts": 946.352946,
+    "gal": 3785.411784,
+    "gallon": 3785.411784,
+    "gallons": 3785.411784,
 }
 
 # Fuzzy-match similarity thresholds (0-1 scale, difflib ratio).
